@@ -4,176 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Watershed 4E4A1k3 in 3D</title>
-<meta name="description" content="Interactive 3D model of watershed 4E4A1k3 in Maharashtra, built on 2 m terrain: turn it, zoom in, change the terrain height and watch where the rain goes.">
+<meta name="description" content="Interactive 3D model of watershed 4E4A1k3 in Maharashtra, built on 2 m terrain: move through it freely and change the terrain height.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 12 8l6 9 4-6 8 15z' fill='%237a4456'/%3E%3C/svg%3E">
 <meta property="og:title" content="Watershed 4E4A1k3 in 3D">
-<meta property="og:description" content="Turn it, zoom in, change the terrain height and watch where the rain goes.">
-
+<meta property="og:description" content="Move through it freely and change the terrain height.">
 <style>
-  :root{--panel:rgba(12,18,26,.82);--ink:#eef3f7;--dim:#9fb0bd;--line:rgba(255,255,255,.14)}
-  html,body{margin:0;height:100%;overflow:hidden;background:#0b1119;color:var(--ink);font:13px/1.45 system-ui,Segoe UI,Arial,sans-serif}
-  canvas{display:block}
-  .panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-sizing:border-box}
-  #head{left:14px;top:14px;width:290px}
-  h1{font-size:17px;margin:0 0 2px}
-  #date{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 6px}
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  th{color:var(--dim);font-weight:500;text-align:right;font-size:11px;padding:0 0 3px}
-  td{padding:2px 0;text-align:right}
-  td:first-child,th:first-child{text-align:left}
-  td label{cursor:pointer;display:flex;align-items:center;gap:6px}
-  .sw{width:11px;height:11px;border-radius:50%;display:inline-block}
-  input[type=checkbox]{accent-color:#7fb2ff;margin:0}
-  #view{right:14px;top:14px;width:200px}
-  #view label{display:flex;gap:7px;align-items:center;padding:2px 0;cursor:pointer}
-  #charts{right:14px;bottom:92px;width:380px}
-  #charts canvas{width:100%;height:74px;cursor:pointer}
-  .cap{color:var(--dim);font-size:11px;margin:2px 0}
-  #bar{left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px}
-  button,select{background:#1d2a39;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 11px;font:inherit;cursor:pointer}
-  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #7fb2ff}
-  #day{flex:1;min-width:160px;accent-color:#7fb2ff}
-  #note{left:14px;bottom:92px;width:290px;font-size:11px;color:var(--dim)}
-  #card{left:14px;top:14px;width:300px;font-size:12px}
-  body.menus #card{left:318px}
-  body:not(.menus) :is(#head,#view,#note){display:none}
-  #card h2{font-size:15px;margin:0 0 6px}
-  #card div{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
-  #card span{color:var(--dim)}
-  #card p{margin:7px 0 0;color:#ffc27a}
-  #card{max-height:calc(100vh - 120px);overflow:auto}
-  #card textarea{width:100%;box-sizing:border-box;margin:8px 0 6px;min-height:58px;background:#0c131c;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit;resize:vertical}
-  #card .acts{justify-content:flex-start;flex-wrap:wrap}
-  #card button{padding:4px 9px;font-size:12px}
-  #lift{left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:9px 14px;white-space:nowrap}
-  #lift input{width:190px;height:26px;accent-color:#7fb2ff;margin:0}
-  #lift b{font-size:17px;min-width:42px;font-variant-numeric:tabular-nums}
-  @media (max-width:900px){#charts,#note{display:none}#view{top:auto;bottom:118px;width:170px}#head{width:230px;font-size:11px}#date{font-size:19px}}
-  @media (max-width:900px){#card,body.menus #card{left:14px;top:auto;bottom:120px;width:240px}}
-  @media (max-width:600px){#view{bottom:176px;right:8px;font-size:11px;padding:8px}#head{left:8px;top:8px;width:215px;padding:8px 10px}#bar{left:8px;right:8px;bottom:8px}}
+  :root{--panel:rgba(40,54,60,.88);--line:rgba(181,222,204,.26);--ink:#eef3f7}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#34454c;color:var(--ink);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+  canvas{display:block;touch-action:none}
+  h1{font-size:19px;margin:0} h2{font-size:17px;margin:0 0 6px}
+  button{background:#34454c;color:var(--ink);border:1px solid var(--line);border-radius:7px;min-height:36px;padding:6px 12px;font:inherit;cursor:pointer}
+  button:hover{background:#41565e}
+  button:focus-visible,input:focus-visible{outline:2px solid #b5decc;outline-offset:1px}
+  [hidden]{display:none!important}
+  .panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
   #load{position:fixed;inset:0;z-index:50;background:#34454c;display:grid;place-items:center;transition:opacity .7s}
   #load>div{width:min(420px,82vw)}
   #load h1{font-size:30px;line-height:1.15;margin:0 0 10px}
   #load p{font-size:16px;margin:0 0 14px;color:#dbe9e3}
   #loadB{height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
   #loadB i{display:block;height:100%;width:0;background:#eeb480}
-  .panel{--panel:rgba(40,54,60,.88);--line:rgba(181,222,204,.26)}
-  input{accent-color:#b5decc!important}
-  #bar button,#bar select,#lift button,#about button,#card button{background:#34454c;min-height:34px}
-  #name{left:14px;top:14px;padding:10px 14px}
-  #name h1{font-size:19px;margin:0}
-  #name .cap{font-size:13px;color:#cfe3db;margin:0}
-  #lift{top:14px;left:auto;right:14px;transform:none;font-size:15px;padding:11px 16px}
-  #lift input{width:230px}
-  #lift b{font-size:20px;color:#eeb480;min-width:50px}
-  body:not(.menus) #charts{display:none}
-  body.menus #name{display:none}
-  body.menus #view{top:84px}
-  #card,body.menus #card{top:96px;left:14px;font-size:14px}
-  body.menus #card{left:318px}
-  #credit{position:fixed;right:16px;bottom:84px;font-size:12px;color:#fff;text-shadow:0 0 4px #1f2a2f,0 0 4px #1f2a2f;z-index:5}
-  #credit button{all:unset;cursor:pointer;text-decoration:underline}
-  #credit button:focus-visible{outline:2px solid #b5decc}
-  body.menus #credit{right:410px}
-  #about{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:84vh;overflow:auto;z-index:20;font-size:15px;line-height:1.5;padding:20px 24px}
-  #about h2{margin:0 0 8px;font-size:21px} #about p{margin:0 0 12px} #about a{color:#b5decc}
-  @media (max-width:1100px){body.menus #credit{right:16px}}
+  #name{left:14px;top:14px} #name div{font-size:13px;color:#cfe3db}
+  #lift{right:14px;top:14px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+  #lift input{width:230px;height:30px;margin:0;accent-color:#b5decc}
+  #lift b{font-size:20px;color:#eeb480;min-width:50px;font-variant-numeric:tabular-nums}
+  #pad{right:14px;top:50%;transform:translateY(-50%);display:grid;gap:6px;padding:8px;user-select:none;-webkit-user-select:none;touch-action:none}
+  #pad button{width:46px;height:42px;padding:0;display:grid;place-items:center;touch-action:none}
+  #pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  #home{background:#b5decc;color:#34454c} #home:hover{background:#cdeadd}
+  #hint{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:var(--panel);border-radius:20px;padding:8px 18px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+  #hint.gone{opacity:0}
+  #credit{position:fixed;right:16px;bottom:10px;font-size:12px;text-shadow:0 0 4px #1f2a2f,0 0 4px #1f2a2f}
+  #credit button{all:unset;cursor:pointer;text-decoration:underline} #credit button:focus-visible{outline:2px solid #b5decc}
+  #about{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:84vh;overflow:auto;z-index:20;line-height:1.5;padding:20px 24px}
+  #about h2{font-size:21px} #about p{margin:0 0 12px} #about a{color:#b5decc}
+  .touch{display:none}
+  @media (pointer:coarse){.touch{display:inline}.mouse{display:none}}
   @media (max-width:900px){
-    #name{left:8px;top:8px;right:8px}
-    #lift{left:8px;right:8px;top:76px;gap:10px;font-size:14px;padding:6px 12px}
-    #lift input{flex:1;width:auto;height:34px;min-width:60px}
-    #lift button{padding:4px 9px}
-    body:not(.menus) #bar :is([data-jump],#speed,#year,#goto){display:none}
-    body.menus #name{display:none} body.menus #lift{top:8px} body.menus #head{top:72px}
-    #credit{right:12px;left:12px;bottom:72px;text-align:right;font-size:11px}
-    body.menus #view{top:72px;bottom:auto;right:8px;width:158px;font-size:11px;padding:8px}
-    body.menus #head{left:8px;width:calc(100vw - 182px);padding:8px 10px}
-    body:not(.menus) #bar{flex-wrap:nowrap}
-    #bar button{white-space:nowrap;padding:6px 9px}
-    body.menus #credit{display:none}
-    #card,body.menus #card{left:8px;right:8px;width:auto;top:auto;bottom:104px}
-    #bar{left:8px;right:8px;bottom:8px;gap:8px;padding:8px 10px}
-    #day{min-width:60px}
+    #name{left:8px;right:8px;top:8px}
+    #lift{left:8px;right:8px;top:78px;gap:10px;font-size:14px;padding:6px 12px}
+    #lift input{flex:1;width:auto;min-width:60px;height:36px}
+    #pad{right:8px;padding:6px;gap:5px} #pad button{width:44px;height:44px}
+    #hint{font-size:13px;padding:7px 14px} #credit{right:10px;bottom:8px;font-size:11px}
   }
+  @media (max-height:560px){#pad{grid-template-columns:1fr 1fr}}
+  @media (max-width:900px) and (max-height:560px){#name{right:auto}#lift{left:auto;top:8px;width:52vw}}
 </style>
 </head>
 <body>
-<div id="load">
-  <div>
-    <h1>Watershed 4E4A1k3 in 3D</h1>
-    <p id="loadT">Loading the land…</p>
-    <div id="loadB"><i></i></div>
-  </div>
-</div>
-<div class="panel" id="name"><h1>Watershed 4E4A1k3 in 3D</h1><div class="cap">Pathardi and Ashti talukas, Maharashtra · 2,381 ha</div></div>
-<div id="credit">Imagery © Mapbox, © OpenStreetMap, © Maxar · <button id="aboutB">About and credits</button></div>
-<div class="panel" id="about" hidden>
-  <h2>About this model</h2>
-  <p>Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move. Double-click the ground to go closer. The <b>Terrain height</b> slider stretches the hills: 1× is their real height. <b>Menus</b> shows the water table, charts and view options.</p>
-  <p>Rain, runoff and recharge come from pyHELP model estimates, day by day from 2001 to 2025. They are not measurements and have not been calibrated. The suggested structures are drafts that have not been checked in the field, and the water behind them is an illustration.</p>
-  <p><b>Sources.</b> Terrain: 2 m elevation model. Imagery: © Mapbox, © OpenStreetMap, © Maxar. Buildings: GlobalBuildingAtlas (Zhu et al. 2025), CC BY-NC 4.0, non-commercial use only. Buildings, water bodies and streams are mapped automatically and have not been field-checked.</p>
-  <p><a href="../">Guided tour of the watershed</a></p>
-  <button id="aboutX">Close</button>
-</div>
-
-<div class="panel" id="head">
-  <h1>Watershed 4E4A1k3</h1>
-  <div class="cap">Where the rain goes, modelled day by day</div>
-  <div id="date">-</div>
-  <table>
-    <thead><tr><th>Process (mm)</th><th>This day</th><th>Year so far</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <div class="cap" style="margin-top:7px">Water level in weathered rock: <b id="wl" style="color:#eef3f7"></b></div>
-</div>
-<div class="panel" id="view">
-  <label><input type="checkbox" id="xray"> See below ground (X)</label>
-  <label><input type="checkbox" id="codes"> Process colours</label>
-  <label><input type="checkbox" id="spin" checked> Slow rotation (R)</label>
-  <label><input type="checkbox" id="sat" checked> Satellite image</label>
-  <label><input type="checkbox" id="str" checked> Streams</label>
-  <label><input type="checkbox" id="obj" checked> Buildings, ponds</label>
-  <label><input type="checkbox" id="clouds"> Clouds</label>
-  <label><input type="checkbox" id="works" checked> Suggested structures</label>
-  <label><input type="checkbox" id="names"> Show all structure labels</label>
-  <label><input type="checkbox" id="follow" checked> Continue to next year</label>
-</div>
-<div class="panel" id="charts">
-  <div class="cap">Rain (grey) and surface runoff (orange), mm per day. Click to jump.</div>
-  <canvas id="c1" width="704" height="148"></canvas>
-  <div class="cap">Water level in weathered rock, m above massive rock (0 to 3)</div>
-  <canvas id="c2" width="704" height="148"></canvas>
-</div>
-<div class="panel" id="note">
-  pyHELP estimates, not measurements; not calibrated. The look of sky, ground, streams and clouds follows the daily results for
-  illustration only. Existing pond levels do not change; water behind suggested structures is illustrative (their effect is not in the model). Particle numbers follow modelled millimetres; speed is not real.
-  Terrain heights are stretched by the amount on the slider; buildings and underground layers are not to scale.
-</div>
+<div id="load"><div><h1>Watershed 4E4A1k3 in 3D</h1><p id="loadT">Loading the land…</p><div id="loadB"><i></i></div></div></div>
+<div class="panel" id="name"><h1>Watershed 4E4A1k3 in 3D</h1><div>Pathardi and Ashti talukas, Maharashtra · 2,381 ha</div></div>
 <div class="panel" id="lift">
   <label for="rise">Terrain height</label>
   <input type="range" id="rise" min="1" max="5" step="0.1" value="1.5">
   <b id="riseN">1.5×</b>
   <button id="riseT" title="Show the land at its real height">True height</button>
 </div>
-<div class="panel" id="card" hidden></div>
-<div class="panel" id="bar">
-  <button id="menus" aria-pressed="false" title="Show or hide the menus (M)">Menus</button>
-  <button id="play" aria-label="Play or pause">Pause</button>
-  <select id="year" aria-label="Year"></select>
-  <button data-jump="2012-06-01">Dry year 2012</button>
-  <button data-jump="2025-06-01">Wet year 2025</button>
-  <input type="range" id="day" min="0" max="364" value="0" aria-label="Day of year">
-  <button id="overview">Whole watershed</button>
-  <select id="goto" aria-label="Go to a structure"><option value="">Go to structure…</option></select>
-  <select id="speed" aria-label="Speed">
-    <option value="1">1 day / s</option><option value="3" selected>3 days / s</option>
-    <option value="8">8 days / s</option><option value="20">20 days / s</option>
-  </select>
+<div class="panel" id="pad" role="group" aria-label="Camera">
+  <button id="home" title="Home: back to the first view" aria-label="Home: back to the first view"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5"/></svg></button>
+  <button data-k="+" title="Closer (+)" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-k="-" title="Farther (-)" aria-label="Farther"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button data-k="q" title="Turn left (Q)" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 0 12h-3M8 5 4 9l4 4"/></svg></button>
+  <button data-k="e" title="Turn right (E)" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M20 9H10a6 6 0 0 0 0 12h3M16 5l4 4-4 4"/></svg></button>
+  <button data-k="r" title="Look from higher up (R)" aria-label="Look from higher up"><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></button>
+  <button data-k="f" title="Look from lower down (F)" aria-label="Look from lower down"><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button>
+</div>
+<div id="hint"><span class="mouse">Drag to move · right-drag to turn · scroll to zoom</span><span class="touch">One finger moves · two fingers turn and zoom</span></div>
+<div id="credit">Imagery © Mapbox, © OpenStreetMap, © Maxar · <button id="aboutB">About and credits</button></div>
+<div class="panel" id="about" hidden>
+  <h2>About this model</h2>
+  <p><b>Moving around.</b> Drag to move over the land, right-drag to turn and tilt, scroll to zoom towards the pointer, double-click to fly to a place. On a phone, one finger moves and two fingers turn and zoom. Keys: arrows or W A S D move, Q and E turn, R and F tilt, + and - zoom. <b>Home</b> returns to the first view.</p>
+  <p><b>Terrain height</b> stretches the hills: 1× is their real height. The layers below the ground are not to scale.</p>
+  <p>The streams are traced from the terrain, and their width and flow are drawn for illustration. The blue band in the cut sides is a modelled groundwater level for 15 September 2025 (pyHELP estimate, not calibrated).</p>
+  <p><b>Sources.</b> Terrain: 2 m elevation model. Imagery: © Mapbox, © OpenStreetMap, © Maxar. The streams have not been field-checked.</p>
+  <p><a href="../">Guided tour of the watershed</a></p>
+  <button id="aboutX">Close</button>
 </div>
 <script>
 'use strict';
 (async () => {
-  const TILES = [null, {"src": "land_01.jpg", "box": [0.2488201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_02.jpg", "box": [0.4988201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_03.jpg", "box": [0.7488201, 0.7488555, 0.2511799, 0.2511445]}, {"src": "land_10.jpg", "box": [0.0, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_11.jpg", "box": [0.2488201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_12.jpg", "box": [0.4988201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_13.jpg", "box": [0.7488201, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_20.jpg", "box": [0.0, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_21.jpg", "box": [0.2488201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_22.jpg", "box": [0.4988201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_23.jpg", "box": [0.7488201, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_30.jpg", "box": [0.0, 0.0, 0.2511799, 0.2511445]}, {"src": "land_31.jpg", "box": [0.2488201, 0.0, 0.2523599, 0.2511445]}, {"src": "land_32.jpg", "box": [0.4988201, 0.0, 0.2523599, 0.2511445]}, null], GRID = [4, 4], SIZE = {"data.json": 7771173, "land.jpg": 7517190, "relief.jpg": 2949684};
+  const TILES = [null, {"src": "land_01.jpg", "box": [0.2488201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_02.jpg", "box": [0.4988201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_03.jpg", "box": [0.7488201, 0.7488555, 0.2511799, 0.2511445]}, {"src": "land_10.jpg", "box": [0.0, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_11.jpg", "box": [0.2488201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_12.jpg", "box": [0.4988201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_13.jpg", "box": [0.7488201, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_20.jpg", "box": [0.0, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_21.jpg", "box": [0.2488201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_22.jpg", "box": [0.4988201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_23.jpg", "box": [0.7488201, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_30.jpg", "box": [0.0, 0.0, 0.2511799, 0.2511445]}, {"src": "land_31.jpg", "box": [0.2488201, 0.0, 0.2523599, 0.2511445]}, {"src": "land_32.jpg", "box": [0.4988201, 0.0, 0.2523599, 0.2511445]}, null], GRID = [4, 4], SIZE = {"data.json": 5675528, "land.jpg": 7517190, "relief.jpg": 2949684};
   const el = id => document.getElementById(id), say = t => { el('loadT').textContent = t; };
   el('aboutB').onclick = () => { el('about').hidden = false; el('aboutX').focus(); };
   el('aboutX').onclick = () => { el('about').hidden = true; };
@@ -201,7 +112,7 @@
     window.DATA = Object.assign(JSON.parse(await data.text()), { image: URL.createObjectURL(land), relief: URL.createObjectURL(relief) });
     window.SITE = { phone, grid: GRID, tiles: phone ? [] : TILES };
     await script('app.js');
-    if (!window.__state) throw new Error('the model did not start');
+    if (!window.modelReady) throw new Error('the model did not start');
     el('load').style.opacity = 0; setTimeout(() => el('load').remove(), 750);
   } catch (e) { console.error(e); say('The model could not be loaded. Please check your connection and reload the page.'); }
 })();

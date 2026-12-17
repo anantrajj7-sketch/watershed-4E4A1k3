@@ -8,7 +8,7 @@ Interactive 3D model of watershed 4E4A1k3 (2,363 ha, Pathardi and Ashti talukas,
 
 **https://anantrajj7-sketch.github.io/watershed-4E4A1k3/model/**
 
-The watershed (2,381 ha, boundary redrawn from a 2 m elevation model) with a **Terrain height** slider from true height to 5 times, satellite imagery at 0.5 m, streams traced from the 2 m terrain, and the daily water model. Computers load about 19 MB to start and then sharpen the picture; phones get a lighter version. Imagery: © Mapbox, © OpenStreetMap, © Maxar. Buildings: GlobalBuildingAtlas, CC BY-NC 4.0, non-commercial use only. Water figures are uncalibrated pyHELP estimates, and the structures are drafts that have not been field-checked.
+The watershed (2,381 ha, boundary redrawn from a 2 m elevation model) with a **Terrain height** slider from true height to 5 times, satellite imagery at 0.5 m and streams traced from the 2 m terrain. Drag to move, right-drag to turn, scroll to zoom, double-click to fly to a place; the **Home** button returns to the first view. Computers load about 17 MB to start and then sharpen the picture; phones get a lighter version. Imagery: © Mapbox, © OpenStreetMap, © Maxar. The streams have not been field-checked, and the groundwater band in the cut sides is an uncalibrated pyHELP estimate.
 
 ## 3D water model (older, 30 m terrain)
 
