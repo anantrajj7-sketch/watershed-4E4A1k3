@@ -84,37 +84,46 @@
 <script>
 'use strict';
 (async () => {
-  const TILES = [null, {"src": "land_01.jpg", "box": [0.2488201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_02.jpg", "box": [0.4988201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_03.jpg", "box": [0.7488201, 0.7488555, 0.2511799, 0.2511445]}, {"src": "land_10.jpg", "box": [0.0, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_11.jpg", "box": [0.2488201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_12.jpg", "box": [0.4988201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_13.jpg", "box": [0.7488201, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_20.jpg", "box": [0.0, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_21.jpg", "box": [0.2488201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_22.jpg", "box": [0.4988201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_23.jpg", "box": [0.7488201, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_30.jpg", "box": [0.0, 0.0, 0.2511799, 0.2511445]}, {"src": "land_31.jpg", "box": [0.2488201, 0.0, 0.2523599, 0.2511445]}, {"src": "land_32.jpg", "box": [0.4988201, 0.0, 0.2523599, 0.2511445]}, null], GRID = [4, 4], SIZE = {"data.json": 5675528, "land.jpg": 7517190, "relief.jpg": 2949684};
-  const el = id => document.getElementById(id), say = t => { el('loadT').textContent = t; };
+  const TILES = [null, {"src": "land_01.jpg", "box": [0.2488201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_02.jpg", "box": [0.4988201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_03.jpg", "box": [0.7488201, 0.7488555, 0.2511799, 0.2511445]}, {"src": "land_10.jpg", "box": [0.0, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_11.jpg", "box": [0.2488201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_12.jpg", "box": [0.4988201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_13.jpg", "box": [0.7488201, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_20.jpg", "box": [0.0, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_21.jpg", "box": [0.2488201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_22.jpg", "box": [0.4988201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_23.jpg", "box": [0.7488201, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_30.jpg", "box": [0.0, 0.0, 0.2511799, 0.2511445]}, {"src": "land_31.jpg", "box": [0.2488201, 0.0, 0.2523599, 0.2511445]}, {"src": "land_32.jpg", "box": [0.4988201, 0.0, 0.2523599, 0.2511445]}, null], GRID = [4, 4], SIZE = {"data.json": 5675528, "land.jpg": 7517190, "relief.jpg": 2949684}, V = '?v=' + "d1e55bc683";
+  const el = id => document.getElementById(id), page = location.search + location.hash, cover = el('load');
+  const say = t => { cover.style.opacity = 1; if (!cover.isConnected) document.body.append(cover); cover.querySelector('p').textContent = t; };
   el('aboutB').onclick = () => { el('about').hidden = false; el('aboutX').focus(); };
   el('aboutX').onclick = () => { el('about').hidden = true; };
   addEventListener('keydown', e => { if (e.key === 'Escape') el('about').hidden = true; });
   // phones and small computers get one picture of the land; others also the full 0.5 m picture in tiles
   const probe = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
-  if (!probe) { say('This device cannot show 3D pages. Please try a recent version of Chrome, Edge, Firefox or Safari.'); return; }
-  const phone = location.hash.includes('light') || (!location.hash.includes('full') &&
+  if (!probe) { say('The browser could not start 3D drawing. Close other 3D pages, restart the browser and open this page again. If that does not help, turn on graphics acceleration in the browser settings (System).'); return; }
+  // if the graphics card runs out of memory, open the lighter version by itself
+  window.modelLost = () => {
+    if (page.includes('light')) { say('The graphics card stopped drawing this page. Close other 3D pages, restart the browser and open this page again.'); return; }
+    say('The graphics card is short of memory. Opening the lighter version…'); setTimeout(() => location.replace(location.pathname + '?light'), 1200);
+  };
+  const phone = page.includes('light') || (!page.includes('full') &&
     (matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700 || (navigator.deviceMemory || 8) < 4 || probe.getParameter(probe.MAX_TEXTURE_SIZE) < 8192));
   const lose = probe.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
   const files = ['data.json', 'land.jpg', 'relief.jpg'], total = files.reduce((a, f) => a + SIZE[f], 0);
   let got = 0;
   const get = async f => {
-    const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status);
+    const r = await fetch(f + V); if (!r.ok) throw new Error(f + ': ' + r.status);
     const parts = [], from = r.body.getReader();
     for (;;) { const { done, value } = await from.read(); if (done) break; parts.push(value); got += value.length; document.querySelector('#loadB i').style.width = Math.min(100, 100 * got / total) + '%'; }
     return new Blob(parts, { type: f.endsWith('.jpg') ? 'image/jpeg' : 'application/json' });
   };
-  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.body.append(s); });
+  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + V; s.onload = ok; s.onerror = () => no(new Error(src)); document.body.append(s); });
   try {
     const [data, land, relief] = await Promise.all([...files.map(get), script('three.min.js')]);
     await script('OrbitControls.js');
     say('Building the hills…');
     await new Promise(r => setTimeout(r, 60));
     window.DATA = Object.assign(JSON.parse(await data.text()), { image: URL.createObjectURL(land), relief: URL.createObjectURL(relief) });
-    window.SITE = { phone, grid: GRID, tiles: phone ? [] : TILES };
+    window.SITE = { phone, grid: GRID, tiles: phone ? [] : TILES.map(t => t && { ...t, src: t.src + V }) };
     await script('app.js');
     if (!window.modelReady) throw new Error('the model did not start');
-    el('load').style.opacity = 0; setTimeout(() => el('load').remove(), 750);
-  } catch (e) { console.error(e); say('The model could not be loaded. Please check your connection and reload the page.'); }
+    cover.style.opacity = 0; setTimeout(() => { if (cover.style.opacity === '0') cover.remove(); }, 750);
+  } catch (e) { console.error(e);
+    // a browser can hold an older copy of this page: fetch it afresh once
+    if (!page.includes('fresh')) { location.replace(location.pathname + '?fresh=' + Date.now() + (phone ? '&light' : '')); return; }
+    say('The model could not be loaded. Please check your connection and reload the page.'); }
 })();
 </script>
 </body>

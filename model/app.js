@@ -20,6 +20,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 document.body.prepend(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost', () => window.modelLost());
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xb9d2ea, 9000, 30000);
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 8, 80000);
@@ -157,19 +158,29 @@ if (SITE.tiles.length) {
     surfaceMats.push(m); m.userData = { own, n };
   });
   geo.setIndex(new THREE.BufferAttribute(order, 1));
-  const queue = surfaceMats.filter(m => SITE.tiles[m.userData.n]);
+  // full-detail pictures are held only for the land near the camera: from further off the overall picture is as sharp
+  const NEAR = 3200, MOST = 5, wide = NC * RES / tx, deep = NR * RES / ty;
+  const tiles = surfaceMats.filter(m => SITE.tiles[m.userData.n]).map(m => {
+    const n = m.userData.n; return { own: m.userData.own, pic: SITE.tiles[n], x: X(-.5) + (n % tx + .5) * wide, z: Z(-.5) + ((n / tx | 0) + .5) * deep, held: null };
+  });
+  const away = q => Math.hypot(Math.max(0, Math.abs(camera.position.x - q.x) - wide / 2), Math.max(0, Math.abs(camera.position.z - q.z) - deep / 2), camera.position.y - controls.target.y)
+    + .5 * Math.hypot(controls.target.x - q.x, controls.target.z - q.z);       // the land looked at comes first
+  const drop = q => { q.own.uSharp.value = 0; q.own.uTile.value = blank; q.held.dispose(); q.held = null; };
   const next = () => {
-    const m = queue.shift(); if (!m) return;
-    const { own, n } = m.userData, tile = SITE.tiles[n];
-    new THREE.TextureLoader().load(tile.src, t => {
+    const near = tiles.map(q => [away(q), q]).sort((a, b) => a[0] - b[0]), held = near.filter(q => q[1].held), want = near.find(q => !q[1].held && q[0] < NEAR);
+    const far = held[held.length - 1];
+    if (!want || (held.length >= MOST && far[0] < want[0] + 300)) { setTimeout(next, 250); return; }
+    const q = want[1];
+    new THREE.TextureLoader().load(q.pic.src, t => {
+      if (held.length >= MOST) drop(far[1]);
       t.encoding = THREE.sRGBEncoding; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
       renderer.initTexture(t);
-      own.uTile.value = t; own.uBox.value.set(...tile.box);
-      const from = performance.now(), fade = () => { own.uSharp.value = clamp((performance.now() - from) / 500); if (own.uSharp.value < 1) requestAnimationFrame(fade); }; fade();
+      q.held = t; q.own.uTile.value = t; q.own.uBox.value.set(...q.pic.box);
+      const from = performance.now(), fade = () => { if (q.held !== t) return; q.own.uSharp.value = clamp((performance.now() - from) / 500); if (q.own.uSharp.value < 1) requestAnimationFrame(fade); }; fade();
       setTimeout(next, 60);
-    }, undefined, next);
+    }, undefined, () => setTimeout(next, 3000));
   };
-  setTimeout(next, 1500);
+  setTimeout(next, 500);
 }
 const surface = new THREE.Mesh(geo, surfaceMats.length > 1 ? surfaceMats : surfaceMat);
 surface.receiveShadow = true;
@@ -393,15 +404,15 @@ renderer.shadowMap.needsUpdate = true;
 
 // if the computer cannot keep up, draw a little less finely until it can
 let timed = 0, since = 0;
+document.addEventListener('visibilitychange', () => { since = 0; });
 function keepSmooth(now) {
-  if (now < 6000 || document.hidden) { since = 0; return; }
-  if (!since || now - since > 8000) { since = now; timed = 0; return; }
-  if (++timed < 60) return;
+  if (!since) { since = now; timed = 0; return; }
+  if (++timed < 60 && now - since < 3000) return;
   const ratio = renderer.getPixelRatio(), least = Math.min(1, devicePixelRatio);
   if (timed * 1000 / (now - since) < 40 && ratio > least) renderer.setPixelRatio(Math.max(least, ratio - .25));
   since = 0;
 }
-let last = performance.now();
+let last = performance.now(), lastView = '', moved = 0, drawn = 0;
 function frame(now) {
   const dt = clamp((now - last) / 1000, 0, .08); last = now;
   keepSmooth(now);
@@ -416,7 +427,10 @@ function frame(now) {
   controls.update();
   stayOnLand(dt);
   const range = Math.max(8000, reach()); scene.fog.near = range * 1.18; scene.fog.far = range * 4;      // haze scales with viewing distance
-  renderer.render(scene, camera);
+  // when the view is still only the streams move, so it is drawn less often and the graphics card can rest
+  const view = [...camera.position.toArray(), ...camera.quaternion.toArray(), scene.scale.y, innerWidth, innerHeight].join();
+  if (view !== lastView) { lastView = view; moved = now; }
+  if (now - moved < 400 || now - drawn > 48) { drawn = now; renderer.render(scene, camera); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
