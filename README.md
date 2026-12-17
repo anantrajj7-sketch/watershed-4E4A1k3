@@ -4,7 +4,13 @@
 
 Interactive 3D model of watershed 4E4A1k3 (2,363 ha, Pathardi and Ashti talukas, Maharashtra). It works on desktop and on phones, and the page is about 34 MB, so give it a moment to load.
 
-## 3D water model
+## 3D model on 2 m terrain (newest)
+
+**https://anantrajj7-sketch.github.io/watershed-4E4A1k3/model/**
+
+The watershed (2,381 ha, boundary redrawn from a 2 m elevation model) with a **Terrain height** slider from true height to 5 times, satellite imagery at 0.5 m, streams traced from the 2 m terrain, and the daily water model. Computers load about 19 MB to start and then sharpen the picture; phones get a lighter version. Imagery: © Mapbox, © OpenStreetMap, © Maxar. Buildings: GlobalBuildingAtlas, CC BY-NC 4.0, non-commercial use only. Water figures are uncalibrated pyHELP estimates, and the structures are drafts that have not been field-checked.
+
+## 3D water model (older, 30 m terrain)
 
 **https://anantrajj7-sketch.github.io/watershed-4E4A1k3/water.html** (about 10 MB; best on a computer with a graphics card)
 
