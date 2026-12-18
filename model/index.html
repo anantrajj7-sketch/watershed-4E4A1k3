@@ -39,6 +39,12 @@
   #credit button{all:unset;cursor:pointer;text-decoration:underline} #credit button:focus-visible{outline:2px solid #b5decc}
   #about{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:84vh;overflow:auto;z-index:20;line-height:1.5;padding:20px 24px}
   #about h2{font-size:21px} #about p{margin:0 0 12px} #about a{color:#b5decc}
+  #marks{left:14px;bottom:14px;display:flex;align-items:center;gap:9px;padding:8px 12px;font-size:14px}
+  #marks input{width:18px;height:18px;margin:0;accent-color:#b5decc}
+  #marks i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#eeb480;border:2px solid #34454c;color:#34454c;font:bold 11px system-ui,Arial,sans-serif;font-style:normal}
+  #mark{left:14px;bottom:64px;width:min(360px,calc(100vw - 28px));padding:12px 14px}
+  #mark h2{font-size:16px;padding-right:34px} #mark p{margin:0;font-size:14px;color:#dbe9e3}
+  #markX{position:absolute;right:8px;top:8px;min-height:0;width:30px;height:30px;padding:0}
   .touch{display:none}
   @media (pointer:coarse){.touch{display:inline}.mouse{display:none}}
   @media (max-width:900px){
@@ -46,7 +52,8 @@
     #lift{left:8px;right:8px;top:78px;gap:10px;font-size:14px;padding:6px 12px}
     #lift input{flex:1;width:auto;min-width:60px;height:36px}
     #pad{right:8px;padding:6px;gap:5px} #pad button{width:44px;height:44px}
-    #hint{font-size:13px;padding:7px 14px} #credit{right:10px;bottom:8px;font-size:11px}
+    #hint{font-size:13px;padding:7px 14px;bottom:60px} #credit{right:10px;bottom:8px;font-size:11px}
+    #marks{left:8px;bottom:30px;font-size:13px} #mark{left:8px;bottom:80px}
   }
   @media (max-height:560px){#pad{grid-template-columns:1fr 1fr}}
   @media (max-width:900px) and (max-height:560px){#name{right:auto}#lift{left:auto;top:8px;width:52vw}}
@@ -71,12 +78,15 @@
   <button data-k="f" title="Look from lower down (F)" aria-label="Look from lower down"><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg></button>
 </div>
 <div id="hint"><span class="mouse">Drag to move · right-drag to turn · scroll to zoom</span><span class="touch">One finger moves · two fingers turn and zoom</span></div>
+<div class="panel" id="marks"><input type="checkbox" id="marksOn" checked><i>1</i><label for="marksOn">Structures seen on the image (19)</label></div>
+<div class="panel" id="mark" hidden role="dialog" aria-labelledby="markT"><h2 id="markT"></h2><p id="markD"></p><button id="markX" title="Close" aria-label="Close">&#x2715;</button></div>
 <div id="credit">Imagery © Mapbox, © OpenStreetMap, © Maxar · <button id="aboutB">About and credits</button></div>
 <div class="panel" id="about" hidden>
   <h2>About this model</h2>
   <p><b>Moving around.</b> Drag to move over the land, right-drag to turn and tilt, scroll to zoom towards the pointer, double-click to fly to a place. On a phone, one finger moves and two fingers turn and zoom. Keys: arrows or W A S D move, Q and E turn, R and F tilt, + and - zoom. <b>Home</b> returns to the first view.</p>
   <p><b>Terrain height</b> stretches the hills: 1× is their real height. The layers below the ground are not to scale.</p>
   <p>The streams are traced from the terrain, and their width and flow are drawn for illustration. The blue band in the cut sides is a modelled groundwater level for 15 September 2025 (pyHELP estimate, not calibrated).</p>
+  <p><b>Structures.</b> The numbered pins mark 19 places where the stream bed rises in the 2 m terrain and a road, track, earthen bund, embankment or the dam shows on the Mapbox image. Click a pin to go there and read what was seen. They were judged by eye on the image and have not been checked in the field.</p>
   <p><b>Sources.</b> Terrain: 2 m elevation model. Imagery: © Mapbox, © OpenStreetMap, © Maxar. The streams have not been field-checked.</p>
   <p><a href="../">Guided tour of the watershed</a></p>
   <button id="aboutX">Close</button>
@@ -84,7 +94,7 @@
 <script>
 'use strict';
 (async () => {
-  const TILES = [null, {"src": "land_01.jpg", "box": [0.2488201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_02.jpg", "box": [0.4988201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_03.jpg", "box": [0.7488201, 0.7488555, 0.2511799, 0.2511445]}, {"src": "land_10.jpg", "box": [0.0, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_11.jpg", "box": [0.2488201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_12.jpg", "box": [0.4988201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_13.jpg", "box": [0.7488201, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_20.jpg", "box": [0.0, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_21.jpg", "box": [0.2488201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_22.jpg", "box": [0.4988201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_23.jpg", "box": [0.7488201, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_30.jpg", "box": [0.0, 0.0, 0.2511799, 0.2511445]}, {"src": "land_31.jpg", "box": [0.2488201, 0.0, 0.2523599, 0.2511445]}, {"src": "land_32.jpg", "box": [0.4988201, 0.0, 0.2523599, 0.2511445]}, null], GRID = [4, 4], SIZE = {"data.json": 5675528, "land.jpg": 7517190, "relief.jpg": 2949684}, V = '?v=' + "d1e55bc683";
+  const TILES = [null, {"src": "land_01.jpg", "box": [0.2488201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_02.jpg", "box": [0.4988201, 0.7488555, 0.2523599, 0.2511445]}, {"src": "land_03.jpg", "box": [0.7488201, 0.7488555, 0.2511799, 0.2511445]}, {"src": "land_10.jpg", "box": [0.0, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_11.jpg", "box": [0.2488201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_12.jpg", "box": [0.4988201, 0.4988555, 0.2523599, 0.252289]}, {"src": "land_13.jpg", "box": [0.7488201, 0.4988555, 0.2511799, 0.252289]}, {"src": "land_20.jpg", "box": [0.0, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_21.jpg", "box": [0.2488201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_22.jpg", "box": [0.4988201, 0.2488555, 0.2523599, 0.252289]}, {"src": "land_23.jpg", "box": [0.7488201, 0.2488555, 0.2511799, 0.252289]}, {"src": "land_30.jpg", "box": [0.0, 0.0, 0.2511799, 0.2511445]}, {"src": "land_31.jpg", "box": [0.2488201, 0.0, 0.2523599, 0.2511445]}, {"src": "land_32.jpg", "box": [0.4988201, 0.0, 0.2523599, 0.2511445]}, null], GRID = [4, 4], SIZE = {"data.json": 5677422, "land.jpg": 7517190, "relief.jpg": 2949684}, V = '?v=' + "f1bae9c0e0";
   const el = id => document.getElementById(id), page = location.search + location.hash, cover = el('load');
   const say = t => { cover.style.opacity = 1; if (!cover.isConnected) document.body.append(cover); cover.querySelector('p').textContent = t; };
   el('aboutB').onclick = () => { el('about').hidden = false; el('aboutX').focus(); };

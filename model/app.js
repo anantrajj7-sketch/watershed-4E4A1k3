@@ -294,6 +294,35 @@ const inLake = (c, r) => { let hit = false; for (let i = 0, j = DATA.lake.length
   m.renderOrder = 3; streamGroup.add(m);
 });
 
+/* ---------------------------------------------------------------- structures seen on the image
+   Places where the stream bed rises in the 2 m DEM and a road, bund, embankment or the dam shows on the Mapbox image.
+   A numbered pin on a short stick; the pins keep their size on screen and are hidden by hills in front of them. */
+const STICK = 28;                                          // metres, not stretched by the height slider
+const markGroup = new THREE.Group(); scene.add(markGroup);
+const pin = n => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.fillStyle = '#eeb480'; g.fill(); g.lineWidth = 9; g.strokeStyle = '#34454c'; g.stroke();
+  g.fillStyle = '#34454c'; g.font = `bold ${n > 9 ? 54 : 62}px system-ui, Segoe UI, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 64, 68);
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  return t;
+};
+const marks = (DATA.marks || []).map(m => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pin(m.n), sizeAttenuation: false, toneMapped: false, fog: false, transparent: true }));
+  s.scale.set(.034, .034, 1); s.center.set(.5, 0); s.renderOrder = 6; s.userData = m;
+  const stick = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, STICK, 0)]), new THREE.LineBasicMaterial({ color: 0x34454c, toneMapped: false, fog: false }));
+  stick.renderOrder = 5;
+  markGroup.add(s, stick);
+  return { m, s, stick };
+});
+function placeMarks() {                                    // the group cancels the vertical stretch so that pins and sticks keep their shape
+  markGroup.scale.y = 1 / lift;
+  marks.forEach(({ m, s, stick }) => {
+    const x = X(m.c), z = Z(m.r), y = heightAt(m.c, m.r) * lift;
+    stick.position.set(x, y, z); s.position.set(x, y + STICK, z);
+  });
+}
+
 /* ---------------------------------------------------------------- terrain height */
 let flight = null;
 /* Height slider: the whole scene is stretched, then the underground layers and the sky are put back to their own size,
@@ -304,7 +333,7 @@ function stretch(times) {
   const before = lift; lift = times / VX;
   scene.scale.y = lift;
   SOIL = 34 / lift; ROCK = 240 / lift; BASE = -560 / lift;
-  layers.forEach(refill => refill()); fillWater();
+  layers.forEach(refill => refill()); fillWater(); placeMarks();
   sky.scale.y = 1 / lift; sun.position.y = sunHeight / lift;
   const rise = controls.target.y * (lift / before - 1);      // the point looked at stays on the ground
   controls.target.y += rise; camera.position.y += rise; flight = null;
@@ -370,6 +399,33 @@ document.querySelectorAll('#pad [data-k]').forEach(b => {         // the buttons
   b.addEventListener('keyup', off); b.addEventListener('blur', off);
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
+placeMarks();
+// a click (not a drag) on a pin flies to it and says what was seen there
+const ray = new THREE.Raycaster(); ray.camera = camera;
+const pinAt = (px, py) => {
+  if (!markGroup.visible) return null;
+  ray.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera);
+  const hit = ray.intersectObjects(marks.map(k => k.s))[0];
+  return hit ? hit.object.userData : null;
+};
+function showMark(m) {
+  $('markT').textContent = `${m.n}. ${m.what[0].toUpperCase()}${m.what.slice(1)}`;
+  $('markD').textContent = `Stream ${m.stream}: the bed rises ${m.rise.toFixed(1)} m over ${Math.round(m.len)} m in the 2 m terrain. Seen on the Mapbox image; not checked in the field.`;
+  $('mark').hidden = false;
+  const at = new THREE.Vector3(X(m.c), heightAt(m.c, m.r) * lift, Z(m.r)), back = camera.position.clone().sub(controls.target);
+  flight = { t: 0, from: camera.position.clone(), fromT: controls.target.clone(), to: at.clone().add(back.setLength(420)), toT: at };
+}
+{
+  let down = null;
+  canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const m = pinAt(e.clientX, e.clientY); if (m) showMark(m);
+  });
+  canvas.addEventListener('pointermove', e => { if (e.buttons === 0) canvas.style.cursor = pinAt(e.clientX, e.clientY) ? 'pointer' : 'grab'; });
+  $('markX').onclick = () => { $('mark').hidden = true; };
+  $('marksOn').onchange = e => { markGroup.visible = e.target.checked; if (!e.target.checked) $('mark').hidden = true; };
+}
 const home = { p: camera.position.clone(), t: controls.target.clone() };
 $('home').onclick = () => { held.clear(); zoom = 0; flight = { t: 0, from: camera.position.clone(), fromT: controls.target.clone(), to: home.p.clone(), toT: home.t.clone() }; };
 addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
